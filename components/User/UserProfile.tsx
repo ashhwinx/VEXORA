@@ -1,234 +1,376 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+
+interface TokenOption {
+  symbol: string;
+  name: string;
+  balance: number;
+  usdValue: string;
+}
+
+const TOKENS: TokenOption[] = [
+  { symbol: 'BTC', name: 'Bitcoin', balance: 0.42, usdValue: '$26,977.18' },
+  { symbol: 'ETH', name: 'Ethereum', balance: 4.18, usdValue: '$14,288.07' },
+  { symbol: 'SOL', name: 'Solana', balance: 48.5, usdValue: '$6,918.52' },
+  { symbol: 'USDC', name: 'USD Coin', balance: 8402.0, usdValue: '$8,402.00' },
+];
+
+const RECENT_ACTIVITY = [
+  { type: 'Sent', asset: 'ETH', amount: '−0.50 ETH', time: '2 min ago', status: 'Confirmed' },
+  { type: 'Received', asset: 'BTC', amount: '+0.08 BTC', time: '4 hrs ago', status: 'Confirmed' },
+  { type: 'Swapped', asset: 'USDC', amount: '+2,400 USDC', time: 'Yesterday', status: 'Confirmed' },
+];
+
+const WALLET_ADDRESS = '0x71A2F94C8E01B2D391E489B2';
+const SHORT_ADDRESS = '0x71A2...89B2';
+
+const QR_PATTERN = Array.from({ length: 49 }, (_, i) => {
+  const row = Math.floor(i / 7);
+  const col = i % 7;
+  // Clean corner finder squares + deterministic inner dots
+  if ((row < 2 && col < 2) || (row < 2 && col > 4) || (row > 4 && col < 2)) return true;
+  return ((i * 19 + row * 7 + 5) % 5) < 3;
+});
 
 const UserProfile: React.FC = () => {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<'send' | 'receive'>('send');
-  const [amount, setAmount] = useState('0.00');
-  const [selectedToken, setSelectedToken] = useState('ETH');
+  const [selectedSymbol, setSelectedSymbol] = useState<string>('ETH');
+  const [amount, setAmount] = useState<string>('');
+  const [recipient, setRecipient] = useState<string>('');
+  const [copied, setCopied] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
-  const tokens = [
-    { symbol: 'ETH', balance: '12.42' },
-    { symbol: 'USDC', balance: '8,402.00' },
-    { symbol: 'SLVR', balance: '124,092.5' },
-  ];
+  const selectedToken = TOKENS.find((t) => t.symbol === selectedSymbol) ?? TOKENS[0];
+  const qrCells = useMemo(() => QR_PATTERN, []);
+
+  const handleCopy = () => {
+    navigator.clipboard?.writeText(WALLET_ADDRESS);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1500);
+  };
+
+  const handleSend = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!amount || !recipient.trim()) return;
+    setSubmitted(true);
+    window.setTimeout(() => {
+      setSubmitted(false);
+      setAmount('');
+      setRecipient('');
+    }, 2600);
+  };
 
   return (
-    <div className="min-h-screen w-full bg-[#050505] pt-32 pb-20 px-4 flex flex-col items-center relative overflow-hidden">
-      
-      {/* Background Ambience */}
-      <div className="absolute inset-0 pointer-events-none opacity-20">
-        <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-blue-500/10 blur-[100px] rounded-full" />
-        <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-silver/10 blur-[100px] rounded-full" />
-        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay" />
-      </div>
+    <section className="min-h-screen w-full bg-[#050505] pt-28 md:pt-32 pb-24 px-5 md:px-10 font-editorial">
+      <div className="max-w-[1160px] mx-auto">
+        {/* Top Bar */}
+        <div className="flex items-center justify-between gap-4 pb-10 border-b border-white/[0.1] mb-10">
+          <div>
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="text-[13px] text-white/45 hover:text-white transition-colors mb-3 inline-block cursor-pointer"
+            >
+              ← Back to Vexora
+            </button>
+            <h1 className="text-3xl md:text-4xl font-semibold text-white tracking-[-0.03em]">
+              Portfolio
+            </h1>
+          </div>
 
-      {/* Main Content Container */}
-      <div className="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8">
-        
-        {/* LEFT COLUMN: IDENTITY & STATS */}
-        <div className="lg:col-span-4 flex flex-col gap-6">
-          
-          {/* Identity Card */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="p-8 rounded-3xl bg-white/[0.03] border border-white/10 backdrop-blur-xl flex flex-col items-center text-center relative overflow-hidden"
+          <button
+            type="button"
+            onClick={handleCopy}
+            className="flex items-center gap-2.5 px-4 py-2 rounded-full border border-white/[0.12] bg-[#0a0a0a] hover:border-white/30 transition-colors cursor-pointer"
           >
-            {/* Avatar */}
-            <div className="w-24 h-24 rounded-full border-2 border-white/10 bg-gradient-to-tr from-gray-800 to-black flex items-center justify-center mb-6 shadow-[0_0_30px_rgba(255,255,255,0.05)]">
-               <span className="font-display font-bold text-3xl text-white">S</span>
-            </div>
-            
-            <h2 className="text-2xl font-display font-bold text-white mb-1">SilverUser_01</h2>
-            <div className="flex items-center gap-2 px-3 py-1 bg-white/5 rounded-full border border-white/5 mb-6 cursor-pointer hover:bg-white/10 transition-colors">
-               <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-               <span className="font-mono text-xs text-cyber-silver tracking-wide">0x71A...89B2</span>
-               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-cyber-silver/50">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" strokeWidth="2" />
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" strokeWidth="2" />
-               </svg>
+            <span className="w-1.5 h-1.5 rounded-full bg-white" />
+            <span className="text-[13px] text-white/80 tabular-nums">{SHORT_ADDRESS}</span>
+            <span className="text-[12px] text-white/40">{copied ? 'Copied' : 'Copy'}</span>
+          </button>
+        </div>
+
+        {/* Main 12-Col Minimal Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+          {/* LEFT: Balance, Assets & Activity */}
+          <div className="lg:col-span-5 flex flex-col gap-10">
+            {/* Total Balance */}
+            <div>
+              <div className="text-[13px] text-white/45">Total balance</div>
+              <div className="text-4xl md:text-5xl font-semibold text-white tracking-[-0.035em] tabular-nums mt-2">
+                $56,585.77
+              </div>
+              <div className="text-[13px] text-white/45 mt-2 tabular-nums">
+                +2.14% over the last 24 hours
+              </div>
             </div>
 
-            <div className="w-full h-[1px] bg-white/10 mb-6" />
-
-            <div className="w-full flex justify-between items-center px-2">
-               <div className="flex flex-col items-start">
-                  <span className="text-[10px] font-mono text-cyber-silver/50 uppercase tracking-widest">Net Worth</span>
-                  <span className="text-xl font-display font-bold text-white">$42,892.10</span>
-               </div>
-               <div className="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center hover:bg-white hover:text-black transition-colors cursor-pointer text-white">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                    <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
-               </div>
-            </div>
-          </motion.div>
-
-          {/* Quick Actions / Activity */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="flex-1 p-6 rounded-3xl bg-white/[0.02] border border-white/5 backdrop-blur-md"
-          >
-             <div className="flex justify-between items-end mb-6">
-                <span className="text-xs font-mono text-cyber-silver/40 uppercase tracking-widest">Recent Activity</span>
-                <span className="text-[10px] text-white underline cursor-pointer">View All</span>
-             </div>
-             
-             <div className="flex flex-col gap-4">
-                {[1,2,3].map((_,i) => (
-                   <div key={i} className="flex items-center justify-between group cursor-pointer">
-                      <div className="flex items-center gap-3">
-                         <div className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-white/50 group-hover:bg-white group-hover:text-black transition-colors">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                               <path d="M7 17l9.2-9.2M17 17V7H7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                            </svg>
-                         </div>
-                         <div className="flex flex-col">
-                            <span className="text-sm font-bold text-white">Sent ETH</span>
-                            <span className="text-[10px] font-mono text-cyber-silver/50">2 mins ago</span>
-                         </div>
+            {/* Holdings */}
+            <div>
+              <div className="text-[12.5px] text-white/40 pb-3 border-b border-white/[0.08]">
+                Holdings
+              </div>
+              <div className="divide-y divide-white/[0.08] border-b border-white/[0.08]">
+                {TOKENS.map((token) => {
+                  const isSelected = token.symbol === selectedSymbol;
+                  return (
+                    <button
+                      key={token.symbol}
+                      type="button"
+                      onClick={() => setSelectedSymbol(token.symbol)}
+                      className={`w-full py-4 flex items-center justify-between text-left transition-colors cursor-pointer ${
+                        isSelected ? 'bg-white/[0.03] px-2 -mx-2 rounded-md' : 'hover:bg-white/[0.02]'
+                      }`}
+                    >
+                      <div className="flex items-baseline gap-2.5">
+                        <span className="text-[15px] font-medium text-white">{token.symbol}</span>
+                        <span className="text-[12.5px] text-white/40">{token.name}</span>
                       </div>
-                      <span className="font-mono text-sm text-white">-0.5 ETH</span>
-                   </div>
+                      <div className="text-right tabular-nums">
+                        <div className="text-[14.5px] font-medium text-white">{token.usdValue}</div>
+                        <div className="text-[12px] text-white/40">
+                          {token.balance} {token.symbol}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Recent Activity */}
+            <div>
+              <div className="text-[12.5px] text-white/40 pb-3 border-b border-white/[0.08]">
+                Recent activity
+              </div>
+              <div className="divide-y divide-white/[0.08] border-b border-white/[0.08]">
+                {RECENT_ACTIVITY.map((tx, i) => (
+                  <div key={i} className="py-3.5 flex items-center justify-between text-[13.5px]">
+                    <div>
+                      <span className="text-white/90 font-medium">
+                        {tx.type} {tx.asset}
+                      </span>
+                      <span className="text-white/35 ml-2.5 text-[12px]">{tx.time}</span>
+                    </div>
+                    <span className="text-white/75 tabular-nums">{tx.amount}</span>
+                  </div>
                 ))}
-             </div>
-          </motion.div>
-        </div>
+              </div>
+            </div>
+          </div>
 
-        {/* RIGHT COLUMN: TRANSACTION INTERFACE */}
-        <div className="lg:col-span-8">
-           <motion.div 
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.2 }}
-              className="w-full h-full min-h-[500px] rounded-3xl bg-[#0a0a0a] border border-white/10 shadow-2xl relative overflow-hidden flex flex-col"
-           >
-              {/* Tab Switcher */}
-              <div className="flex border-b border-white/10">
-                 <button 
-                    onClick={() => setActiveTab('send')}
-                    className={`flex-1 py-6 text-sm font-display font-bold uppercase tracking-widest transition-all relative ${activeTab === 'send' ? 'text-white bg-white/5' : 'text-white/40 hover:text-white'}`}
-                 >
-                    Send Crypto
-                    {activeTab === 'send' && <div className="absolute bottom-0 left-0 w-full h-[2px] bg-white" />}
-                 </button>
-                 <button 
-                    onClick={() => setActiveTab('receive')}
-                    className={`flex-1 py-6 text-sm font-display font-bold uppercase tracking-widest transition-all relative ${activeTab === 'receive' ? 'text-white bg-white/5' : 'text-white/40 hover:text-white'}`}
-                 >
-                    Receive
-                    {activeTab === 'receive' && <div className="absolute bottom-0 left-0 w-full h-[2px] bg-white" />}
-                 </button>
+          {/* RIGHT: Clean Transfer Panel */}
+          <div className="lg:col-span-7">
+            <div className="rounded-2xl border border-white/[0.1] bg-[#0a0a0a] overflow-hidden">
+              {/* Tabs */}
+              <div className="grid grid-cols-2 border-b border-white/[0.08]">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('send')}
+                  className={`py-4 text-[14px] font-medium transition-colors cursor-pointer relative ${
+                    activeTab === 'send' ? 'text-white' : 'text-white/40 hover:text-white/75'
+                  }`}
+                >
+                  Send
+                  {activeTab === 'send' && (
+                    <span className="absolute bottom-0 inset-x-0 h-[1.5px] bg-white" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('receive')}
+                  className={`py-4 text-[14px] font-medium transition-colors cursor-pointer relative ${
+                    activeTab === 'receive' ? 'text-white' : 'text-white/40 hover:text-white/75'
+                  }`}
+                >
+                  Receive
+                  {activeTab === 'receive' && (
+                    <span className="absolute bottom-0 inset-x-0 h-[1.5px] bg-white" />
+                  )}
+                </button>
               </div>
 
-              {/* Content Area */}
-              <div className="flex-1 p-8 md:p-12 flex flex-col justify-center">
-                 <AnimatePresence mode="wait">
-                    {activeTab === 'send' ? (
-                       <motion.div 
-                          key="send"
-                          initial={{ opacity: 0, x: -20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          exit={{ opacity: 0, x: 20 }}
-                          className="flex flex-col gap-8 max-w-xl mx-auto w-full"
-                       >
-                          {/* Token Selector */}
-                          <div className="flex gap-4 overflow-x-auto pb-2 no-scrollbar">
-                             {tokens.map((token) => (
-                                <button 
-                                   key={token.symbol}
-                                   onClick={() => setSelectedToken(token.symbol)}
-                                   className={`flex items-center gap-3 px-5 py-3 rounded-xl border transition-all duration-300 min-w-[140px] ${selectedToken === token.symbol ? 'bg-white text-black border-white' : 'bg-transparent border-white/10 text-white hover:border-white/40'}`}
-                                >
-                                   <div className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-[10px] ${selectedToken === token.symbol ? 'bg-black text-white' : 'bg-white text-black'}`}>
-                                      {token.symbol[0]}
-                                   </div>
-                                   <div className="flex flex-col items-start">
-                                      <span className="font-bold text-xs">{token.symbol}</span>
-                                      <span className={`text-[10px] font-mono ${selectedToken === token.symbol ? 'text-black/60' : 'text-white/40'}`}>{token.balance}</span>
-                                   </div>
-                                </button>
-                             ))}
-                          </div>
-
-                          {/* Amount Input */}
-                          <div className="relative group">
-                             <label className="block text-xs font-mono text-cyber-silver/50 uppercase tracking-widest mb-4">Amount</label>
-                             <div className="relative">
-                                <input 
-                                   type="text" 
-                                   value={amount}
-                                   onChange={(e) => setAmount(e.target.value)}
-                                   className="w-full bg-transparent text-6xl md:text-8xl font-display font-bold text-white placeholder:text-white/10 outline-none border-none py-2"
-                                />
-                                <span className="absolute right-0 bottom-6 text-xl text-white/40 font-display font-bold">{selectedToken}</span>
-                             </div>
-                             <div className="h-[1px] w-full bg-white/10 group-hover:bg-white/30 transition-colors" />
-                          </div>
-
-                          {/* Recipient */}
-                          <div>
-                             <label className="block text-xs font-mono text-cyber-silver/50 uppercase tracking-widest mb-2">Recipient Address</label>
-                             <input 
-                                type="text" 
-                                placeholder="0x..." 
-                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-4 text-white font-mono text-sm focus:border-white/40 outline-none transition-colors"
-                             />
-                          </div>
-
-                          {/* Action Button */}
-                          <button className="mt-4 w-full py-5 bg-white text-black font-display font-bold text-lg uppercase tracking-widest rounded-xl hover:scale-[1.02] active:scale-[0.98] transition-all shadow-[0_0_30px_rgba(255,255,255,0.2)]">
-                             Confirm Transaction
+              {/* Body */}
+              <div className="p-7 sm:p-10">
+                {activeTab === 'send' ? (
+                  <form onSubmit={handleSend} className="space-y-8">
+                    {/* Asset Pills */}
+                    <div>
+                      <label className="block text-[12.5px] text-white/40 mb-3">Asset</label>
+                      <div className="grid grid-cols-4 gap-2">
+                        {TOKENS.map((token) => (
+                          <button
+                            key={token.symbol}
+                            type="button"
+                            onClick={() => setSelectedSymbol(token.symbol)}
+                            className={`py-2.5 rounded-lg border text-[13px] font-medium transition-colors cursor-pointer ${
+                              selectedSymbol === token.symbol
+                                ? 'bg-white text-black border-white'
+                                : 'bg-transparent border-white/[0.1] text-white/60 hover:border-white/25 hover:text-white'
+                            }`}
+                          >
+                            {token.symbol}
                           </button>
+                        ))}
+                      </div>
+                    </div>
 
-                       </motion.div>
+                    {/* Amount */}
+                    <div>
+                      <div className="flex items-center justify-between text-[12.5px] mb-2">
+                        <label htmlFor="tx-amount" className="text-white/40">
+                          Amount
+                        </label>
+                        <span className="text-white/45 tabular-nums">
+                          Available: {selectedToken.balance} {selectedToken.symbol}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-3 border-b border-white/[0.12] focus-within:border-white transition-colors pb-3">
+                        <input
+                          id="tx-amount"
+                          type="text"
+                          inputMode="decimal"
+                          value={amount}
+                          onChange={(e) => {
+                            const next = e.target.value;
+                            if (next === '' || /^\d*\.?\d*$/.test(next)) {
+                              setAmount(next);
+                            }
+                          }}
+                          placeholder="0.00"
+                          className="w-full bg-transparent text-4xl sm:text-5xl font-semibold text-white placeholder:text-white/20 outline-none tabular-nums"
+                        />
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            aria-label="Decrease amount"
+                            onClick={() => {
+                              const current = parseFloat(amount) || 0;
+                              const step = selectedToken.symbol === 'USDC' ? 100 : selectedToken.symbol === 'BTC' ? 0.05 : selectedToken.symbol === 'SOL' ? 5 : 0.25;
+                              const next = Math.max(0, Number((current - step).toFixed(4)));
+                              setAmount(next === 0 ? '' : String(next));
+                            }}
+                            className="w-8 h-8 rounded-full border border-white/[0.12] text-white/65 hover:text-white hover:border-white/35 transition-colors flex items-center justify-center cursor-pointer"
+                          >
+                            <span className="block w-2.5 h-px bg-current" />
+                          </button>
+                          <button
+                            type="button"
+                            aria-label="Increase amount"
+                            onClick={() => {
+                              const current = parseFloat(amount) || 0;
+                              const step = selectedToken.symbol === 'USDC' ? 100 : selectedToken.symbol === 'BTC' ? 0.05 : selectedToken.symbol === 'SOL' ? 5 : 0.25;
+                              const next = Math.min(selectedToken.balance, Number((current + step).toFixed(4)));
+                              setAmount(String(next));
+                            }}
+                            className="w-8 h-8 rounded-full border border-white/[0.12] text-white/65 hover:text-white hover:border-white/35 transition-colors flex items-center justify-center cursor-pointer relative"
+                          >
+                            <span className="block w-2.5 h-px bg-current" />
+                            <span className="absolute block w-px h-2.5 bg-current" />
+                          </button>
+                          <span className="text-[15px] font-medium text-white/45 pl-1">
+                            {selectedToken.symbol}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Clean Quick-Amount Presets */}
+                      <div className="grid grid-cols-4 gap-2 mt-3">
+                        {[
+                          { label: '25%', factor: 0.25 },
+                          { label: '50%', factor: 0.5 },
+                          { label: '75%', factor: 0.75 },
+                          { label: 'Max', factor: 1 },
+                        ].map((preset) => (
+                          <button
+                            key={preset.label}
+                            type="button"
+                            onClick={() =>
+                              setAmount(
+                                String(Number((selectedToken.balance * preset.factor).toFixed(4)))
+                              )
+                            }
+                            className="py-1.5 rounded-md border border-white/[0.08] bg-white/[0.02] hover:bg-white/[0.08] hover:border-white/20 text-[12px] text-white/55 hover:text-white transition-colors tabular-nums cursor-pointer"
+                          >
+                            {preset.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Recipient */}
+                    <div>
+                      <label htmlFor="tx-recipient" className="block text-[12.5px] text-white/40 mb-2.5">
+                        Recipient address
+                      </label>
+                      <input
+                        id="tx-recipient"
+                        type="text"
+                        value={recipient}
+                        onChange={(e) => setRecipient(e.target.value)}
+                        placeholder="0x..."
+                        className="w-full bg-transparent border border-white/[0.12] focus:border-white/50 rounded-lg px-4 py-3.5 text-[14px] text-white placeholder:text-white/25 outline-none transition-colors tabular-nums"
+                      />
+                    </div>
+
+                    {/* Submit */}
+                    {submitted ? (
+                      <div className="w-full py-3.5 rounded-lg border border-white/20 bg-white/[0.06] text-center text-[14px] text-white">
+                        Transfer queued for confirmation.
+                      </div>
                     ) : (
-                       <motion.div 
-                          key="receive"
-                          initial={{ opacity: 0, x: 20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          exit={{ opacity: 0, x: -20 }}
-                          className="flex flex-col items-center gap-8 text-center"
-                       >
-                          <div className="p-1 bg-gradient-to-tr from-white/10 to-transparent rounded-3xl">
-                             <div className="bg-white p-6 rounded-[20px]">
-                                {/* Mock QR Code Grid */}
-                                <div className="w-48 h-48 bg-black grid grid-cols-6 grid-rows-6 gap-1 p-2">
-                                   {Array.from({length: 36}).map((_, i) => (
-                                      <div key={i} className={`rounded-sm ${Math.random() > 0.5 ? 'bg-white' : 'bg-black'}`} />
-                                   ))}
-                                </div>
-                             </div>
-                          </div>
-
-                          <div>
-                             <p className="text-xs font-mono text-cyber-silver/50 uppercase tracking-widest mb-3">Your Wallet Address</p>
-                             <div className="flex items-center gap-3 px-6 py-4 bg-white/5 border border-white/10 rounded-xl group cursor-pointer hover:bg-white/10 transition-colors">
-                                <span className="font-mono text-lg text-white">0x71A...89B2</span>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-white/50 group-hover:text-white">
-                                   <rect x="9" y="9" width="13" height="13" rx="2" ry="2" strokeWidth="2" />
-                                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" strokeWidth="2" />
-                                </svg>
-                             </div>
-                          </div>
-
-                          <div className="max-w-md text-sm text-white/40">
-                             Only send ETH, USDC, or SLVR tokens to this address. Sending other assets may result in permanent loss.
-                          </div>
-
-                       </motion.div>
+                      <button
+                        type="submit"
+                        className="w-full py-3.5 rounded-lg bg-white hover:bg-white/90 text-black text-[14px] font-medium transition-colors cursor-pointer"
+                      >
+                        Send {selectedToken.symbol}
+                      </button>
                     )}
-                 </AnimatePresence>
+
+                    <p className="text-[12px] text-white/35 text-center">
+                      Preview interface — no real funds are moved.
+                    </p>
+                  </form>
+                ) : (
+                  <div className="flex flex-col items-center text-center py-6 gap-7">
+                    <div className="bg-white p-4 rounded-xl">
+                      <div className="w-40 h-40 grid grid-cols-7 grid-rows-7 gap-1">
+                        {qrCells.map((filled, i) => (
+                          <span
+                            key={i}
+                            className={`rounded-[2px] ${filled ? 'bg-[#050505]' : 'bg-white'}`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="w-full max-w-md space-y-3">
+                      <div className="text-[12.5px] text-white/40">Your deposit address</div>
+                      <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-lg border border-white/[0.1] bg-[#050505]">
+                        <span className="text-[13px] text-white/85 tabular-nums truncate">
+                          {WALLET_ADDRESS}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleCopy}
+                          className="text-[12.5px] font-medium text-white/70 hover:text-white shrink-0 cursor-pointer"
+                        >
+                          {copied ? 'Copied' : 'Copy'}
+                        </button>
+                      </div>
+                    </div>
+
+                    <p className="text-[12.5px] text-white/40 max-w-sm leading-relaxed">
+                      Send only BTC, ETH, SOL, or USDC on supported networks to this address.
+                    </p>
+                  </div>
+                )}
               </div>
-
-           </motion.div>
+            </div>
+          </div>
         </div>
-
       </div>
-
-    </div>
+    </section>
   );
 };
 

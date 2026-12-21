@@ -50,25 +50,37 @@ const BitcoinStyleCoin: React.FC = () => {
     }
   }, []);
 
+  useEffect(() => {
+    return () => {
+      goldMaterial.dispose();
+      matteGoldMaterial.dispose();
+      whiteEnamelMaterial.dispose();
+      bitcoinGeometry.dispose();
+      document.body.style.cursor = 'auto';
+    };
+  }, [goldMaterial, matteGoldMaterial, whiteEnamelMaterial, bitcoinGeometry]);
+
   useFrame((state, delta) => {
+    const dt = Math.min(delta, 0.05);
     if (groupRef.current) {
       // Float
-      groupRef.current.position.y = THREE.MathUtils.lerp(groupRef.current.position.y, Math.sin(state.clock.elapsedTime) * 0.2, 0.1);
+      groupRef.current.position.y = THREE.MathUtils.damp(
+        groupRef.current.position.y,
+        Math.sin(state.clock.elapsedTime) * 0.2,
+        6,
+        dt
+      );
 
       // Rotation Logic
       if (hovered) {
-        // HOVER STATE: Increased Intensity (from 0.5 to 1.5)
-        // state.pointer ranges from -1 to 1. Multiplying by 1.5 gives a wider range of motion.
-        const targetRotX = (Math.PI / 2) + (state.pointer.y * 1.5); // TILT UP/DOWN MORE
-        const targetRotY = state.pointer.x * 1.5; // TILT LEFT/RIGHT MORE
+        const targetRotX = (Math.PI / 2) + (state.pointer.y * 1.5);
+        const targetRotY = state.pointer.x * 1.5;
 
-        // Smoothly rotate towards mouse
-        groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, targetRotX, 0.1);
-        groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, targetRotY, 0.1);
+        groupRef.current.rotation.x = THREE.MathUtils.damp(groupRef.current.rotation.x, targetRotX, 6, dt);
+        groupRef.current.rotation.y = THREE.MathUtils.damp(groupRef.current.rotation.y, targetRotY, 6, dt);
       } else {
-        // IDLE STATE: Return to spin
-        groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, Math.PI / 2 + 0.2, 0.05);
-        groupRef.current.rotation.y += 0.005;
+        groupRef.current.rotation.x = THREE.MathUtils.damp(groupRef.current.rotation.x, Math.PI / 2 + 0.2, 3, dt);
+        groupRef.current.rotation.y += dt * 0.3;
       }
     }
   });
@@ -82,12 +94,12 @@ const BitcoinStyleCoin: React.FC = () => {
       onPointerOut={() => { document.body.style.cursor = 'auto'; setHovered(false); }}
     >
       <mesh rotation={[0, 0, 0]}><cylinderGeometry args={[5, 5, 2, 16]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} side={THREE.DoubleSide} /></mesh>
-      <mesh material={goldMaterial}><cylinderGeometry args={[2, 2, 0.35, 32]} /></mesh>
+      <mesh material={goldMaterial}><cylinderGeometry args={[2, 2, 0.35, 48]} /></mesh>
       <instancedMesh ref={ridgeRef} args={[null, null, 40]} material={goldMaterial}><boxGeometry args={[0.15, 0.4, 0.08]} /></instancedMesh>
-      <mesh position={[0, 0.18, 0]} rotation={[Math.PI / 2, 0, 0]} material={goldMaterial}><torusGeometry args={[1.8, 0.15, 12, 48]} /></mesh>
-      <mesh position={[0, -0.18, 0]} rotation={[Math.PI / 2, 0, 0]} material={goldMaterial}><torusGeometry args={[1.8, 0.15, 12, 48]} /></mesh>
-      <mesh position={[0, 0.2, 0]} rotation={[Math.PI / 2, 0, 0]} material={matteGoldMaterial}><circleGeometry args={[1.8, 24]} /></mesh>
-      <mesh position={[0, -0.2, 0]} rotation={[-Math.PI / 2, 0, 0]} material={matteGoldMaterial}><circleGeometry args={[1.8, 24]} /></mesh>
+      <mesh position={[0, 0.18, 0]} rotation={[Math.PI / 2, 0, 0]} material={goldMaterial}><torusGeometry args={[1.8, 0.15, 16, 64]} /></mesh>
+      <mesh position={[0, -0.18, 0]} rotation={[Math.PI / 2, 0, 0]} material={goldMaterial}><torusGeometry args={[1.8, 0.15, 16, 64]} /></mesh>
+      <mesh position={[0, 0.2, 0]} rotation={[Math.PI / 2, 0, 0]} material={matteGoldMaterial}><circleGeometry args={[1.8, 48]} /></mesh>
+      <mesh position={[0, -0.2, 0]} rotation={[-Math.PI / 2, 0, 0]} material={matteGoldMaterial}><circleGeometry args={[1.8, 48]} /></mesh>
       <group rotation={[Math.PI/2, Math.PI, 0]} position={[0.1, 0.2, 0]}><mesh geometry={bitcoinGeometry} material={whiteEnamelMaterial} scale={0.85} /></group>
       <group rotation={[Math.PI/2, 0, 0]} position={[-0.1, -0.2, 0]}><mesh geometry={bitcoinGeometry} material={whiteEnamelMaterial} scale={0.85} /></group>
     </group>
@@ -121,23 +133,38 @@ const SolanaStyleCoin: React.FC = () => {
     }
   }, []);
 
+  useEffect(() => {
+    return () => {
+      chromeMaterial.dispose();
+      darkMatteMaterial.dispose();
+      solGreenMaterial.dispose();
+      solPurpleMaterial.dispose();
+      barGeometry.dispose();
+      document.body.style.cursor = 'auto';
+    };
+  }, [chromeMaterial, darkMatteMaterial, solGreenMaterial, solPurpleMaterial, barGeometry]);
+
   useFrame((state, delta) => {
+    const dt = Math.min(delta, 0.05);
     if (groupRef.current) {
       // Float
-      groupRef.current.position.y = THREE.MathUtils.lerp(groupRef.current.position.y, Math.sin(state.clock.elapsedTime + 2) * 0.2, 0.1);
+      groupRef.current.position.y = THREE.MathUtils.damp(
+        groupRef.current.position.y,
+        Math.sin(state.clock.elapsedTime + 2) * 0.2,
+        6,
+        dt
+      );
 
       // Rotation Logic
       if (hovered) {
-        // HOVER STATE: Increased Intensity (from 0.5 to 1.5)
-        const targetRotX = (Math.PI / 2) + (state.pointer.y * 1.5); // TILT UP/DOWN MORE
-        const targetRotY = state.pointer.x * 1.5; // TILT LEFT/RIGHT MORE
+        const targetRotX = (Math.PI / 2) + (state.pointer.y * 1.5);
+        const targetRotY = state.pointer.x * 1.5;
 
-        groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, targetRotX, 0.1);
-        groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, targetRotY, 0.1);
+        groupRef.current.rotation.x = THREE.MathUtils.damp(groupRef.current.rotation.x, targetRotX, 6, dt);
+        groupRef.current.rotation.y = THREE.MathUtils.damp(groupRef.current.rotation.y, targetRotY, 6, dt);
       } else {
-        // IDLE STATE: Return to spin
-        groupRef.current.rotation.x = THREE.MathUtils.lerp(groupRef.current.rotation.x, Math.PI / 2 + 0.2, 0.05);
-        groupRef.current.rotation.y += 0.005;
+        groupRef.current.rotation.x = THREE.MathUtils.damp(groupRef.current.rotation.x, Math.PI / 2 + 0.2, 3, dt);
+        groupRef.current.rotation.y += dt * 0.3;
       }
     }
   });
@@ -151,12 +178,12 @@ const SolanaStyleCoin: React.FC = () => {
       onPointerOut={() => { document.body.style.cursor = 'auto'; setHovered(false); }}
     >
       <mesh rotation={[0, 0, 0]}><cylinderGeometry args={[5, 5, 2, 16]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} side={THREE.DoubleSide} /></mesh>
-      <mesh material={chromeMaterial}><cylinderGeometry args={[2, 2, 0.35, 32]} /></mesh>
+      <mesh material={chromeMaterial}><cylinderGeometry args={[2, 2, 0.35, 48]} /></mesh>
       <instancedMesh ref={ridgeRef} args={[null, null, 40]} material={chromeMaterial}><boxGeometry args={[0.15, 0.4, 0.08]} /></instancedMesh>
-      <mesh position={[0, 0.18, 0]} rotation={[Math.PI / 2, 0, 0]} material={chromeMaterial}><torusGeometry args={[1.8, 0.15, 12, 48]} /></mesh>
-      <mesh position={[0, -0.18, 0]} rotation={[Math.PI / 2, 0, 0]} material={chromeMaterial}><torusGeometry args={[1.8, 0.15, 12, 48]} /></mesh>
-      <mesh position={[0, 0.2, 0]} rotation={[Math.PI / 2, 0, 0]} material={darkMatteMaterial}><circleGeometry args={[1.8, 24]} /></mesh>
-      <mesh position={[0, -0.2, 0]} rotation={[-Math.PI / 2, 0, 0]} material={darkMatteMaterial}><circleGeometry args={[1.8, 24]} /></mesh>
+      <mesh position={[0, 0.18, 0]} rotation={[Math.PI / 2, 0, 0]} material={chromeMaterial}><torusGeometry args={[1.8, 0.15, 16, 64]} /></mesh>
+      <mesh position={[0, -0.18, 0]} rotation={[Math.PI / 2, 0, 0]} material={chromeMaterial}><torusGeometry args={[1.8, 0.15, 16, 64]} /></mesh>
+      <mesh position={[0, 0.2, 0]} rotation={[Math.PI / 2, 0, 0]} material={darkMatteMaterial}><circleGeometry args={[1.8, 48]} /></mesh>
+      <mesh position={[0, -0.2, 0]} rotation={[-Math.PI / 2, 0, 0]} material={darkMatteMaterial}><circleGeometry args={[1.8, 48]} /></mesh>
       <group rotation={[-Math.PI/2, 0, 0]} position={[0, 0.2, 0]} scale={0.9}>
         <mesh position={[-0.6, 0.5, 0]} material={solGreenMaterial} geometry={barGeometry} />
         <mesh position={[0.7, 0.05, 0]} scale={[-1, 1, 1]} material={solPurpleMaterial} geometry={barGeometry} />

@@ -139,13 +139,13 @@ const HeroSphere: React.FC = () => {
 
       {/* 2. The Inner Black Hole */}
       <mesh>
-        <sphereGeometry args={[4.45, 64, 64]} />
+        <sphereGeometry args={[4.45, 36, 36]} />
         <meshBasicMaterial color="#000000" />
       </mesh>
 
       {/* 3. The Atmospheric Glow Ring */}
       <mesh scale={1.05}>
-        <sphereGeometry args={[4.5, 64, 64]} />
+        <sphereGeometry args={[4.5, 36, 36]} />
         <primitive 
           ref={materialRef} 
           object={glowMaterial} 

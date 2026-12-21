@@ -13,26 +13,46 @@ const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
+      const progressObj = { value: 0 };
       const tl = gsap.timeline({
         onComplete: () => {
-          exitAnimation();
+          const exitTl = gsap.timeline({
+            onComplete: onComplete,
+            defaults: { ease: "power3.inOut" }
+          });
+
+          // 1. Fade out text elements nicely
+          exitTl.to([contentRef.current, percentRef.current], {
+            opacity: 0,
+            y: -20,
+            duration: 0.4
+          });
+
+          // 2. Expand bar to fill exact viewport height (avoids oversized 4000px GPU layer)
+          const targetScaleY = Math.ceil(window.innerHeight / 4) + 4;
+          exitTl.to(barRef.current, {
+            scaleY: targetScaleY,
+            duration: 0.8,
+            transformOrigin: "bottom"
+          }, "-=0.2");
+
+          // 3. Slide the whole container up
+          exitTl.to(containerRef.current, {
+            yPercent: -100,
+            duration: 0.8,
+          }, "-=0.4");
         }
       });
 
       // 1. Progress Animation (Exactly 2 Seconds)
-      // We animate a proxy object so we don't trigger React re-renders
-      const progressObj = { value: 0 };
-      
       tl.to(progressObj, {
         value: 100,
-        duration: 2, // Fixed time: 2 seconds
-        ease: "power2.inOut", // Smooth start and end
+        duration: 2,
+        ease: "power2.inOut",
         onUpdate: () => {
-          // Update text directly (Performance Optimization)
           if (percentRef.current) {
             percentRef.current.innerText = `${Math.round(progressObj.value)}%`;
           }
-          // Update bar width directly
           if (barRef.current) {
             barRef.current.style.transform = `scaleX(${progressObj.value / 100})`;
           }
@@ -42,34 +62,7 @@ const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
     }, containerRef);
 
     return () => ctx.revert();
-  }, []);
-
-  const exitAnimation = () => {
-    const tl = gsap.timeline({ 
-        onComplete: onComplete,
-        defaults: { ease: "power3.inOut" } 
-    });
-
-    // 1. Fade out text elements nicely
-    tl.to([contentRef.current, percentRef.current], {
-       opacity: 0,
-       y: -20,
-       duration: 0.4
-    });
-
-    // 2. Expand bar to fill screen (Using ScaleY instead of Height for performance)
-    tl.to(barRef.current, {
-       scaleY: 1000, // Scales up to fill screen vertically
-       duration: 0.8,
-       transformOrigin: "bottom"
-    }, "-=0.2");
-
-    // 3. Slide the whole container up
-    tl.to(containerRef.current, {
-       yPercent: -100,
-       duration: 0.8,
-    }, "-=0.4");
-  };
+  }, [onComplete]);
 
   return (
     <div 
@@ -87,7 +80,7 @@ const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
        {/* Top Section - Static Title */}
        <div ref={contentRef} className="relative z-10 px-6 md:px-12 pt-12 flex justify-center items-start">
              <h1 className="font-display font-bold text-2xl md:text-3xl tracking-widest leading-none text-center uppercase opacity-80">
-               BITCOIN
+               VEXORA
              </h1>
        </div>
 

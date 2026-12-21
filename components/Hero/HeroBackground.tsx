@@ -1,8 +1,7 @@
 // @ts-nocheck
 import React from 'react';
-import { Environment, Sparkles } from '@react-three/drei';
+import { Environment, Lightformer, Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
-import HeroCoins from './HeroCoins'; // Import the new coins file
 
 // ==========================================
 // 1. EXISTING GRIDS
@@ -55,8 +54,13 @@ const CornerGrid: React.FC<{ position: [number, number, number], rotation: [numb
 const HeroBackground: React.FC = () => {
   return (
     <group>
-      {/* LIGHTING & ATMOSPHERE */}
-      <Environment preset="city" />
+      {/* LIGHTING & ATMOSPHERE (local procedural env - no external HDR fetch) */}
+      <Environment resolution={128} frames={1}>
+        <Lightformer intensity={2.5} position={[0, 10, 5]} rotation={[Math.PI / 2, 0, 0]} scale={[20, 20, 1]} color="#ffffff" />
+        <Lightformer intensity={1.5} position={[-10, 5, -5]} rotation={[0, Math.PI / 2, 0]} scale={[15, 10, 1]} color="#a0b8ff" />
+        <Lightformer intensity={2} position={[10, -5, 5]} rotation={[0, -Math.PI / 2, 0]} scale={[15, 10, 1]} color="#fff3d6" />
+        <Lightformer intensity={0.8} position={[0, -10, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[30, 30, 1]} color="#404040" />
+      </Environment>
       <ambientLight intensity={0.4} />
       <pointLight position={[10, 10, 10]} intensity={3} color="#ffffff" />
       <pointLight position={[-10, -5, -10]} intensity={1.5} color="#4444ff" />
