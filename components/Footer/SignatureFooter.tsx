@@ -29,11 +29,11 @@ const SignatureFooter: React.FC = () => {
   };
 
   return (
-    <footer className="fixed bottom-0 left-0 w-full h-[100vh] md:h-[90vh] bg-[#050505] z-0 flex flex-col justify-between font-editorial border-t border-white/[0.08] overflow-hidden">
+    <footer className="fixed bottom-0 left-0 w-full h-[100svh] md:h-[90vh] bg-[#050505] z-0 flex flex-col justify-between font-editorial border-t border-white/[0.08] overflow-hidden">
       {/* Top Content Area */}
-      <div className="w-full max-w-[1320px] mx-auto px-5 md:px-10 pt-16 md:pt-24 flex-1 flex flex-col justify-between">
+      <div className="w-full max-w-[1320px] mx-auto px-5 md:px-10 pt-12 sm:pt-16 md:pt-24 flex-1 flex flex-col justify-between min-h-0">
         {/* Newsletter + Links Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-16 items-start">
           {/* Left: Brand Note & Working Newsletter */}
           <div className="lg:col-span-5 space-y-6">
             <div>
@@ -85,8 +85,8 @@ const SignatureFooter: React.FC = () => {
         </div>
 
         {/* Metadata Bar */}
-        <div className="pt-10 pb-6 border-t border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[12.5px] text-white/40">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <div className="pt-6 sm:pt-10 pb-4 sm:pb-6 border-t border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 text-[12px] sm:text-[12.5px] text-white/40">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5">
             <span>© 2026 Vexora. All rights reserved.</span>
             <span className="tabular-nums">{time}</span>
           </div>
@@ -101,9 +101,9 @@ const SignatureFooter: React.FC = () => {
         </div>
       </div>
 
-      {/* Minimal Oversized VEXORA Wordmark */}
-      <div className="w-full flex justify-center pointer-events-none select-none leading-[0.82] -mb-[1.2vw] px-2">
-        <span className="font-editorial font-semibold text-[18vw] tracking-[-0.055em] text-white/[0.08] whitespace-nowrap">
+      {/* Minimal Oversized VEXORA Wordmark (Fully visible on mobile & desktop) */}
+      <div className="w-full flex justify-center pointer-events-none select-none leading-[0.95] md:leading-[0.86] pb-3 sm:pb-4 md:pb-0 md:-mb-[0.6vw] px-3 shrink-0">
+        <span className="font-editorial font-semibold text-[15vw] sm:text-[16.5vw] md:text-[17vw] tracking-[-0.045em] text-white/[0.09] whitespace-nowrap">
           VEXORA
         </span>
       </div>

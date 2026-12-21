@@ -118,7 +118,7 @@ const FeeSchedule: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 pt-10">
           {/* Left: Tier Schedule Table */}
           <div className="lg:col-span-7">
-            <div className="grid grid-cols-[1.2fr_1.2fr_0.8fr_0.8fr] items-center gap-4 pb-3 border-b border-white/[0.08] text-[12px] text-white/40">
+            <div className="grid grid-cols-[1.2fr_1.1fr_0.75fr_0.75fr] sm:grid-cols-[1.2fr_1.2fr_0.8fr_0.8fr] items-center gap-2 sm:gap-4 pb-3 border-b border-white/[0.08] text-[11px] sm:text-[12px] text-white/40">
               <span>Tier</span>
               <span>30d Volume</span>
               <span className="text-right">Maker</span>
@@ -138,31 +138,31 @@ const FeeSchedule: React.FC = () => {
                     onClick={() =>
                       setMonthlyVolume(tier.minVolume === 0 ? 25000 : tier.minVolume)
                     }
-                    className={`w-full py-5 grid grid-cols-[1.2fr_1.2fr_0.8fr_0.8fr] items-center gap-4 text-left transition-colors duration-150 cursor-pointer ${
+                    className={`w-full py-4 sm:py-5 grid grid-cols-[1.2fr_1.1fr_0.75fr_0.75fr] sm:grid-cols-[1.2fr_1.2fr_0.8fr_0.8fr] items-center gap-2 sm:gap-4 text-left transition-colors duration-150 cursor-pointer ${
                       isSelected ? 'bg-white/[0.03]' : 'hover:bg-white/[0.02]'
                     }`}
                   >
-                    <div className="flex items-center gap-2.5 pl-1">
+                    <div className="flex items-center gap-2 pl-1 min-w-0">
                       <span
-                        className={`w-1.5 h-1.5 rounded-full ${
+                        className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                           isSelected ? 'bg-white' : 'bg-white/20'
                         }`}
                       />
                       <span
-                        className={`text-[15px] font-medium ${
+                        className={`text-[13.5px] sm:text-[15px] font-medium truncate ${
                           isSelected ? 'text-white' : 'text-white/65'
                         }`}
                       >
                         {tier.tier}
                       </span>
                     </div>
-                    <span className="text-[14px] text-white/50 tabular-nums">
+                    <span className="text-[12px] sm:text-[14px] text-white/50 tabular-nums whitespace-nowrap">
                       {tier.volumeLabel}
                     </span>
-                    <span className="text-right text-[14.5px] font-medium text-white tabular-nums">
+                    <span className="text-right text-[13px] sm:text-[14.5px] font-medium text-white tabular-nums whitespace-nowrap">
                       {maker.toFixed(maker === 0 ? 2 : 3).replace(/0$/, '')}%
                     </span>
-                    <span className="text-right text-[14.5px] text-white/75 tabular-nums pr-1">
+                    <span className="text-right text-[13px] sm:text-[14.5px] text-white/75 tabular-nums pr-1 whitespace-nowrap">
                       {taker.toFixed(taker === 0 ? 2 : 3).replace(/0$/, '')}%
                     </span>
                   </button>

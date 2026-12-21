@@ -37,7 +37,7 @@ const handleHashClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) =
 
 const FooterLinks: React.FC = () => {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 gap-10 md:gap-14">
+    <div className="grid grid-cols-2 sm:grid-cols-3 gap-7 sm:gap-10 md:gap-14">
       {/* Product */}
       <div>
         <h4 className="text-[12.5px] font-medium text-white/40 mb-4">Product</h4>

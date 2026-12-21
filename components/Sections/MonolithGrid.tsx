@@ -413,10 +413,10 @@ const CustodyShardsVisual: React.FC = () => {
 
   return (
     <div className="relative w-full flex flex-col gap-4 select-none">
-      <div className="w-full h-44 rounded-lg border border-white/[0.06] bg-white/[0.015] flex items-center justify-center px-5 md:px-8">
-        <div className="w-full max-w-[460px] flex items-center justify-between gap-3">
+      <div className="w-full min-h-[176px] rounded-lg border border-white/[0.06] bg-white/[0.015] flex items-center justify-center px-3.5 py-5 sm:px-6 md:px-8 overflow-hidden">
+        <div className="w-full max-w-[440px] flex items-center justify-center gap-0">
           {/* Interactive key share buttons */}
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 shrink-0">
             {KEY_SHARES.map((share) => {
               const isOn = signed[share.id];
               return (
@@ -424,25 +424,33 @@ const CustodyShardsVisual: React.FC = () => {
                   key={share.id}
                   type="button"
                   onClick={() => toggleShare(share.id)}
-                  className={`flex items-center gap-2.5 px-3 py-1.5 rounded-md border text-left transition-colors duration-200 cursor-pointer ${
+                  className={`flex items-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-1.5 rounded-md border text-left whitespace-nowrap transition-colors duration-200 cursor-pointer ${
                     isOn
                       ? 'border-white/30 bg-white/[0.07] text-white'
                       : 'border-white/[0.08] bg-white/[0.015] text-white/40 hover:border-white/20 hover:text-white/70'
                   }`}
                 >
                   <span
-                    className={`w-1.5 h-1.5 rounded-full transition-colors duration-200 ${
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 transition-colors duration-200 ${
                       isOn ? 'bg-white' : 'bg-white/20'
                     }`}
                   />
-                  <span className="font-plexmono text-[11px]">{share.label}</span>
+                  <span className="font-plexmono text-[10.5px] sm:text-[11px]">
+                    <span className="sm:hidden">Share {share.id}</span>
+                    <span className="hidden sm:inline">{share.label}</span>
+                  </span>
                 </button>
               );
             })}
           </div>
 
-          {/* Hairline SVG links */}
-          <svg className="w-16 sm:w-28 h-[108px] shrink-0" viewBox="0 0 104 108" fill="none">
+          {/* Hairline SVG links (flush edge-to-edge between boxes and seal) */}
+          <svg
+            className="flex-1 min-w-[40px] max-w-[120px] h-[108px]"
+            viewBox="0 0 104 108"
+            fill="none"
+            preserveAspectRatio="none"
+          >
             {KEY_SHARES.map((share) => {
               const isOn = signed[share.id];
               return (
@@ -451,6 +459,7 @@ const CustodyShardsVisual: React.FC = () => {
                   d={share.path}
                   stroke={isOn ? 'rgba(255,255,255,0.5)' : 'rgba(255,255,255,0.1)'}
                   strokeWidth={isOn ? 1.25 : 1}
+                  vectorEffect="non-scaling-stroke"
                   strokeDasharray={isOn ? undefined : '3 4'}
                   className="transition-[stroke,stroke-width] duration-300"
                 />
@@ -459,7 +468,7 @@ const CustodyShardsVisual: React.FC = () => {
           </svg>
 
           {/* Quorum seal */}
-          <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
+          <div className="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 flex items-center justify-center">
             <svg
               className="absolute inset-0 w-full h-full mg-slow-spin will-change-transform"
               viewBox="0 0 96 96"
@@ -476,16 +485,16 @@ const CustodyShardsVisual: React.FC = () => {
               />
             </svg>
             <div
-              className={`w-[72px] h-[72px] rounded-full border flex flex-col items-center justify-center transition-colors duration-300 ${
+              className={`w-[60px] h-[60px] sm:w-[72px] sm:h-[72px] rounded-full border flex flex-col items-center justify-center transition-colors duration-300 ${
                 approved
                   ? 'border-white/40 bg-white/[0.08]'
                   : 'border-white/12 bg-[#0d0d0d]'
               }`}
             >
-              <span className="font-editorial text-sm font-semibold text-white tabular-nums leading-none">
+              <span className="font-editorial text-[13px] sm:text-sm font-semibold text-white tabular-nums leading-none">
                 {signedCount} / 3
               </span>
-              <span className="font-plexmono text-[9px] text-white/50 mt-1">
+              <span className="font-plexmono text-[8.5px] sm:text-[9px] text-white/50 mt-1">
                 {approved ? 'Unlocked' : 'Locked'}
               </span>
             </div>
@@ -494,12 +503,12 @@ const CustodyShardsVisual: React.FC = () => {
       </div>
 
       {/* Helper status */}
-      <div className="flex items-center justify-between px-1">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1">
         <span className="font-editorial text-[12px] text-white/45">
-          Click key shares to test 2-of-3 quorum
+          Tap shares to test 2-of-3 quorum
         </span>
         <span
-          className={`font-plexmono text-[11px] transition-colors duration-200 ${
+          className={`font-plexmono text-[11px] whitespace-nowrap transition-colors duration-200 ${
             approved ? 'text-white/90' : 'text-white/35'
           }`}
         >
@@ -531,7 +540,7 @@ const BentoCard: React.FC<CardProps> = ({
 }) => {
   return (
     <article
-      className={`${colSpan} bg-[#0a0a0a] rounded-xl border border-white/[0.09] hover:border-white/[0.18] transition-colors duration-300 p-7 md:p-8 flex flex-col justify-between gap-6`}
+      className={`${colSpan} bg-[#0a0a0a] rounded-xl border border-white/[0.09] hover:border-white/[0.18] transition-colors duration-300 p-5 sm:p-7 md:p-8 flex flex-col justify-between gap-6`}
     >
       {/* Top: clean title only (no 01 · Execution badge) */}
       <h3 className="font-editorial text-2xl md:text-[26px] font-semibold text-white tracking-[-0.025em] leading-tight">

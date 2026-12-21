@@ -95,7 +95,7 @@ const ConsensusVisual: React.FC = () => (
     {REGIONS.map((region, i) => (
       <div
         key={region.name}
-        className="grid grid-cols-[118px_1fr_84px] items-center gap-4"
+        className="grid grid-cols-[92px_1fr_76px] sm:grid-cols-[118px_1fr_84px] items-center gap-2.5 sm:gap-4"
       >
         <span className="font-editorial text-[13.5px] text-white/80">
           {region.name}
